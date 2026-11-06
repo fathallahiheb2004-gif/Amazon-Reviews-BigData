@@ -1,0 +1,10 @@
+﻿dataset/raw/
+dataset/processed/
+hadoop/data/
+hadoop/logs/
+*.gz
+*.jar
+*.class
+.env
+__pycache__/
+.venv/

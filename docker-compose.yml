@@ -1,0 +1,75 @@
+services:
+  namenode:
+    image: apache/hadoop:3.4.1
+    container_name: p05-namenode
+    hostname: namenode
+    environment:
+      ENSURE_NAMENODE_DIR: /opt/hadoop/data/dfs/name
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml
+      - namenode_data:/opt/hadoop/data
+    command: ["hdfs", "namenode"]
+    restart: unless-stopped
+
+  datanode:
+    image: apache/hadoop:3.4.1
+    container_name: p05-datanode
+    hostname: datanode
+    environment:
+      WAITFOR: namenode:9870
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml
+      - datanode_data:/opt/hadoop/data
+    command: ["hdfs", "datanode"]
+    restart: unless-stopped
+
+  resourcemanager:
+    image: apache/hadoop:3.4.1
+    container_name: p05-resourcemanager
+    hostname: resourcemanager
+    environment:
+      WAITFOR: namenode:9870
+    depends_on:
+      - namenode
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml
+    command: ["yarn", "resourcemanager"]
+    restart: unless-stopped
+
+  nodemanager:
+    image: apache/hadoop:3.4.1
+    container_name: p05-nodemanager
+    hostname: nodemanager
+    environment:
+      WAITFOR: resourcemanager:8088
+    depends_on:
+      - resourcemanager
+    ports:
+      - "8042:8042"
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml
+    command: ["yarn", "nodemanager"]
+    restart: unless-stopped
+
+volumes:
+  namenode_data:
+  datanode_data:
