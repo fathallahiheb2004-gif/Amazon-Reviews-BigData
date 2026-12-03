@@ -1,10 +1,45 @@
-﻿dataset/raw/
+﻿# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node.js / React / Vite
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Données volumineuses
+dataset/raw/
 dataset/processed/
+*.jsonl
+*.jsonl.gz
+*.gz
+
+# Hadoop
 hadoop/data/
 hadoop/logs/
-*.gz
+
+# Java
 *.jar
 *.class
+target/
+
+# Configuration sensible
 .env
-__pycache__/
-.venv/
+.env.*
+!.env.example
+
+# IDE et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Backups et fichiers temporaires
+*.backup
+*.bak
+*.tmp
